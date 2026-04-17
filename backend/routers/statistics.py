@@ -70,8 +70,16 @@ def get_daily_statistics(
     
     result = []
     for stat in daily_stats:
+        date_value = stat.date
+        if date_value:
+            if isinstance(date_value, str):
+                date_str = date_value
+            else:
+                date_str = date_value.isoformat()
+        else:
+            date_str = None
         result.append({
-            "date": stat.date.isoformat() if stat.date else None,
+            "date": date_str,
             "order_count": stat.order_count,
             "revenue": stat.revenue or 0
         })
