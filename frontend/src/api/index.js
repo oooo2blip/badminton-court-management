@@ -1,6 +1,11 @@
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
-import { useUserStore } from '@/store/user'
+
+let userStore = null
+
+export const setUserStore = (store) => {
+  userStore = store
+}
 
 const api = axios.create({
   baseURL: '/api',
@@ -9,8 +14,7 @@ const api = axios.create({
 
 api.interceptors.request.use(
   (config) => {
-    const userStore = useUserStore()
-    if (userStore.token) {
+    if (userStore && userStore.token) {
       config.headers.Authorization = `Bearer ${userStore.token}`
     }
     return config
@@ -29,8 +33,9 @@ api.interceptors.response.use(
     ElMessage.error(message)
     
     if (error.response?.status === 401) {
-      const userStore = useUserStore()
-      userStore.logout()
+      if (userStore) {
+        userStore.logout()
+      }
       window.location.href = '/login'
     }
     
@@ -40,14 +45,11 @@ api.interceptors.response.use(
 
 export const authApi = {
   register: (data) => api.post('/auth/register', data),
-  login: (data) => api.post('/auth/login', data, {
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    transformRequest: [(data) => {
-      const params = new URLSearchParams()
-      params.append('username', data.username)
-      params.append('password', data.password)
-      return params
-    }]
+  login: (data) => api.post('/auth/login', new URLSearchParams({
+    username: data.username,
+    password: data.password
+  }), {
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
   }),
   getCurrentUser: () => api.get('/auth/me')
 }
