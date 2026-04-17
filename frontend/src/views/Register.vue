@@ -128,12 +128,22 @@ const handleRegister = async () => {
   
   loading.value = true
   try {
-    await userStore.register({
+    const registerData = {
       username: registerForm.username,
-      email: registerForm.email || undefined,
-      phone: registerForm.phone || undefined,
       password: registerForm.password
-    })
+    }
+    
+    const trimmedEmail = registerForm.email?.trim()
+    const trimmedPhone = registerForm.phone?.trim()
+    
+    if (trimmedEmail) {
+      registerData.email = trimmedEmail
+    }
+    if (trimmedPhone) {
+      registerData.phone = trimmedPhone
+    }
+    
+    await userStore.register(registerData)
     
     ElMessage.success('注册成功，请登录')
     router.push('/login')

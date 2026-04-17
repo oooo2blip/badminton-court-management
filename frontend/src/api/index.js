@@ -29,7 +29,19 @@ api.interceptors.response.use(
     return response.data
   },
   (error) => {
-    const message = error.response?.data?.detail || '请求失败'
+    let message = '请求失败'
+    const detail = error.response?.data?.detail
+    
+    if (detail) {
+      if (Array.isArray(detail)) {
+        message = detail.map(item => item.msg || item).join('; ')
+      } else if (typeof detail === 'string') {
+        message = detail
+      } else {
+        message = JSON.stringify(detail)
+      }
+    }
+    
     ElMessage.error(message)
     
     if (error.response?.status === 401) {
