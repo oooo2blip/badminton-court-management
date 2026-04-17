@@ -22,6 +22,7 @@ class UserResponse(UserBase):
 
     class Config:
         from_attributes = True
+        use_enum_values = True
 
 class Token(BaseModel):
     access_token: str
@@ -49,6 +50,7 @@ class CourtResponse(CourtBase):
 
     class Config:
         from_attributes = True
+        use_enum_values = True
 
 class TimeSlotBase(BaseModel):
     start_time: str = Field(..., pattern=r'^\d{2}:\d{2}$')
@@ -93,6 +95,7 @@ class OrderResponse(OrderBase):
 
     class Config:
         from_attributes = True
+        use_enum_values = True
 
 class OrderDetailResponse(OrderResponse):
     user: Optional[UserResponse] = None
